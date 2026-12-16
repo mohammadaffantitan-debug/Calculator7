@@ -26,11 +26,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle -p CalculatorHideVault assembleDebug
+      - name: Find Android Project
+        run: |
+          SETTINGS_FILE=$(find . -name settings.gradle -not -path '*/.gradle/*' -print -quit)
+          if [ -z "$SETTINGS_FILE" ]; then
+            SETTINGS_FILE=$(find . -name settings.gradle.kts -not -path '*/.gradle/*' -print -quit)
+          fi
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "Gradle settings file not found"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Build Debug APK
+        run: gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CalculatorHideVault-APK
-          path: CalculatorHideVault/app/build/outputs/apk/debug/*.apk
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
