@@ -24,7 +24,7 @@ jobs:
       - name: Extract Source ZIP
         run: |
           unzip -o CalculatorHideVault_Source.zip -d .
-          find . -name settings.gradle -o -name settings.gradle.kts
+          find . \( -name settings.gradle -o -name settings.gradle.kts \) -print
 
       - name: Find Android Project
         run: |
